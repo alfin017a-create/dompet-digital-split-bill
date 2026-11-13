@@ -1,3 +1,4 @@
+# Kontribusi modul oleh Alfin Max Leandro (251110249)
 class CSVExporter:
     @staticmethod
     def export_transactions(history: list, filepath: str) -> bool:

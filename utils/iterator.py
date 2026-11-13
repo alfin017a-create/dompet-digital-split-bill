@@ -1,3 +1,4 @@
+# Kontribusi modul oleh Alfin Max Leandro (251110249)
 class TransactionIterator:
     def __init__(self, transactions: list, category_filter: str = None):
         self._transactions = transactions
