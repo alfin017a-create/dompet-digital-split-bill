@@ -447,5 +447,29 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
 
 app = create_app()
 
+
+def open_browser_when_ready(host: str, port: int, url: str):
+    """Membuka browser otomatis segera setelah server Flask siap menerima koneksi."""
+    import socket
+    import time
+    import webbrowser
+
+    for _ in range(50):
+        try:
+            with socket.create_connection((host, port), timeout=0.25):
+                webbrowser.open_new_tab(url)
+                return
+        except OSError:
+            time.sleep(0.1)
+
+
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    import sys
+    import threading
+
+    host, port = "127.0.0.1", 5000
+    url = f"http://{host}:{port}"
+    print(f"Menjalankan Dompet Digital Web UI di {url} (Ctrl+C untuk berhenti)...")
+    if "--no-browser" not in sys.argv:
+        threading.Thread(target=open_browser_when_ready, args=(host, port, url), daemon=True).start()
+    app.run(host=host, port=port, debug=False)

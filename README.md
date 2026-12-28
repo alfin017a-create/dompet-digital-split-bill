@@ -97,26 +97,25 @@ dompet_digital/
    cd dompet-digital-split-bill
    ```
 
-2. **Buat virtual environment & install dependensi (`flask`, `pytest`):**
-   ```powershell
+2. **Buat virtual environment & install dependensi (`flask`, `pytest`) lewat CMD / Terminal VS Code:**
+   ```text
    python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
+   .venv\Scripts\python.exe -m pip install -r requirements.txt
    ```
 
 3. **Menjalankan mode CLI (langsung siap tanpa server database eksternal):**
-   ```bash
+   ```text
    python main.py
    ```
    *(File database `dompet_digital.db` otomatis dibuat pada pemakaian pertama.)*
 
 4. **Menjalankan mode Web UI Dashboard (Flask):**
-   ```bash
-   python web_app.py
+   ```text
+   .venv\Scripts\python.exe web_app.py
    ```
-   Lalu buka browser ke **`http://127.0.0.1:5000`**. Tersedia tombol **"Muat Data Demo"** di kanan atas untuk langsung mencoba data simulasi.
+   Browser akan terbuka otomatis ke **`http://127.0.0.1:5000`**. Tersedia tombol **"Muat Data Demo"** di kanan atas untuk langsung mencoba data simulasi.
 
 5. **Menjalankan Unit Test (`pytest`):**
-   ```bash
-   python -m pytest -v
+   ```text
+   .venv\Scripts\python.exe -m pytest -v
    ```
