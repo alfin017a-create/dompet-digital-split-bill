@@ -1,6 +1,6 @@
-# [A2] Dompet Digital & Split Bill (CLI)
+# [A2] Dompet Digital & Split Bill (CLI + SQLite + Web UI)
 
-Aplikasi Command Line Interface (CLI) berbasis **Python Object-Oriented Programming (OOP)** untuk mengelola transaksi dompet digital personal serta pencatatan dan pembagian tagihan bersama (*split bill*) dalam kelompok.
+Aplikasi **Python Object-Oriented Programming (OOP)** untuk mengelola transaksi dompet digital, manajemen tagihan kelompok (*split bill*), algoritma simplifikasi utang, laporan pengeluaran bulanan, serta antarmuka ganda (**CLI** & **Flask Web Dashboard**) dengan persistensi **SQLite3**.
 
 ---
 
@@ -14,94 +14,109 @@ Aplikasi Command Line Interface (CLI) berbasis **Python Object-Oriented Programm
 
 ### Daftar Anggota Kelompok
 
-| No | Nama Lengkap | NIM |
-| :---: | :--- | :--- |
-| 1 | Jonathan Jovin | 251110105 |
-| 2 | Vincent Lim | 251110685 |
-| 3 | Alfin Max Leandro | 251110249 |
-| 4 | Jovin Evan Chumadin | 251111299 |
-| 5 | Nealsen Anthony | 251110566 |
+| No | Nama Lengkap | NIM | Username GitHub |
+| :---: | :--- | :--- | :--- |
+| 1 | Jonathan Jovin | 251110105 | `Ryu-zen` |
+| 2 | Vincent Lim | 251110685 | `VionixLim` |
+| 3 | Alfin Max Leandro | 251110249 | `alfin017a-create` |
+| 4 | Jovin Evan Chumadin | 251111299 | `ApekLegend002` |
+| 5 | Nealsen Anthony | 251110566 | `sennealsen7-ops` |
 
 ---
 
-## Fitur Utama (Antarmuka CLI)
+## Fitur Lengkap (Fitur 1–20 + Bonus DB & Web UI)
 
-Program dijalankan melalui `main.py` dengan 10 pilihan menu utama:
-
-1. **Tambah Pengguna Baru** — Registrasi `User` dan inisialisasi `DigitalWallet` (termasuk pengaturan batas transfer harian).
-2. **Top Up Saldo Wallet** — Pengisian saldo disertai akumulasi poin *reward* (`+1` poin per Rp10.000) dan pencatatan riwayat transaksi.
-3. **Transfer Saldo Antar-Pengguna** — Pengiriman dana antar-pengguna dengan validasi akun beku, kecukupan saldo, dan limit transfer harian (*custom exceptions*).
-4. **Bayar Tagihan Rutin** — Pembayaran tagihan `LISTRIK`, `AIR`, dan `INTERNET` melalui kelas `BillPayment`.
-5. **Buat Grup Split Bill** — Membuat grup tagihan bersama (`Group`) dan menambahkan anggota (`User`).
-6. **Tambah Pengeluaran Kelompok** — Mencatat `GroupExpense` sekaligus memotong saldo pembayar awal secara otomatis.
-7. **Hitung Split Bill & Simplifikasi Utang** — Pembagian tagihan merata (`calculate_flat_split()`) dan ringkasan saldo bersih utang-piutang (`DebtSimplifier.simplify_debts()`).
-8. **Lihat Saldo & Riwayat Transaksi** — Menampilkan saldo, poin *reward*, status akun, serta filter riwayat berdasarkan kategori menggunakan `TransactionIterator`.
-9. **Ekspor Riwayat ke File CSV** — Mengekspor log riwayat transaksi pengguna ke file `riwayat_<username>.csv` melalui `CSVExporter`.
-10. **Keluar** — Mengakhiri sesi aplikasi CLI.
+1. **Registrasi Pengguna & Wallet** — Buat akun `USER` / `ADMIN` dan inisialisasi `DigitalWallet` (limit harian & batas minimum alert).
+2. **Top Up Saldo + Metode Pembayaran** — Isi saldo melalui `TRANSFER`, `VA`, atau `QRIS`.
+3. **Transfer Antar-Pengguna & Cek Limit Harian** — Validasi akumulasi batas harian & transfer aman (`TRANSFER_IN` terpisah di penerima).
+4. **Custom Exception Handling** — `TransferLimitException`, `InsufficientFundsException`, `AccountFrozenException`, `InvalidAmountException`.
+5. **Bayar Tagihan Rutin** — Pembayaran tagihan `LISTRIK`, `AIR`, dan `INTERNET` lewat `BillPayment`.
+6. **Pencatatan Riwayat Otomatis** — Semua aktivitas (`TOPUP`, `WITHDRAW`, `TRANSFER`, `TRANSFER_IN`, `REDEEM`) terekam ke objek `Transaction` dan SQLite.
+7. **Kelola Grup Split Bill** — Buat grup beserta anggota & bobot/porsi masing-masing.
+8. **Input Pengeluaran Bersama** — Mencatat `GroupExpense` sekaligus memotong saldo pembayar awal.
+9. **Split Bill Rata (*FlatSplitStrategy*)** — Pembagian rata antar anggota grup.
+10. **Tampilan Rincian Utang-Piutang** — Menampilkan tanggungan tagihan dan saldo bersih tiap anggota.
+11. **Split Bill Proporsional (*ProportionalSplitStrategy*)** — Pembagian tagihan sesuai bobot/porsi tiap anggota (**Strategy Pattern**).
+12. **Algoritma Simplifikasi Utang (*DebtSimplifier*)** — Algoritma greedy penentuan pasangan transfer minimal antar anggota (mendukung multi-pengeluaran).
+13. **Tandai Utang Lunas** — Mencatat pelunasan antar-anggota (`via Wallet` atau `Tunai/Eksternal`) ke tabel `debt_settlements`.
+14. **Iterator Riwayat Transaksi (*TransactionIterator*)** — Penelusuran log dengan filter kategori & bulan (**Iterator Pattern**).
+15. **Akumulasi Reward Poin (*RewardSystem*)** — Pemberian poin otomatis dari transaksi dompet.
+16. **Penukaran Poin Reward ke Saldo** — Menu & aksi penukaran poin (`1 poin = Rp100`) disertai log transaksi `REDEEM`.
+17. **Laporan Pengeluaran Bulanan per Kategori** — Rekapitulasi persentase dan total pengeluaran per kategori (`MonthlyReportService`).
+18. **Notifikasi Saldo Minimum (*LowBalanceNotifier*)** — Peringatan otomatis saat saldo menyentuh di bawah batas minimum (**Observer Pattern**).
+19. **Manajemen Status Akun Admin (Freeze/Unfreeze)** — Panel Admin (`UC-01`) untuk membekukan/mengaktifkan akun serta inspeksi tabel database.
+20. **Ekspor Riwayat ke CSV (*CSVExporter*)** — Penerapan **SOLID SRP** untuk ekspor ke file `.csv`.
+- **Bonus Database SQLite3 (`database/repository.py`)** — Persistensi penuh ke `dompet_digital.db` (**Repository Pattern**).
+- **Bonus Web UI (`web_app.py` + `templates/index.html`)** — Dashboard interaktif berbasis Flask.
 
 ---
 
 ## Struktur Folder Proyek
 
 ```text
-.
-├── main.py                # Entry point aplikasi & menu CLI interaktif (Menu 1-10)
-├── README.md              # Dokumentasi proyek & panduan menjalankan program
-├── requirements.txt       # Daftar dependensi Python
-├── .gitignore             # Daftar file/folder yang diabaikan Git
+dompet_digital/
+├── main.py                      # Entry point antarmuka CLI (Menu 1–14, mencakup Fitur 1–20)
+├── web_app.py                   # Server & routing Flask Web UI Dashboard
+├── README.md                    # Dokumentasi proyek & panduan menjalankan program
+├── requirements.txt             # Dependensi Flask (Web UI) & pytest (Unit Test)
+├── .gitignore                   # Abaikan .venv, *.db, riwayat_*.csv, .pytest_cache
+├── templates/
+│   └── index.html               # Halaman Web UI interaktif (Dompet, Split Bill, DB Inspector)
+├── database/
+│   ├── __init__.py
+│   └── repository.py            # DatabaseRepository (SQLite3 + Repository Pattern)
 ├── exceptions/
-│   └── wallet.py          # TransferLimitException, InsufficientFundsException, AccountFrozenException
+│   └── wallet.py                # TransferLimit, InsufficientFunds, AccountFrozen, InvalidAmount
 ├── models/
-│   ├── bill.py            # Entitas pembayaran tagihan rutin (BillPayment)
-│   ├── expense.py         # Entitas pengeluaran kelompok (GroupExpense)
-│   ├── group.py           # Pengelola grup & kalkulasi split bill rata (Group)
-│   ├── transaction.py     # Model data log riwayat transaksi (Transaction)
-│   ├── user.py            # Entitas pengguna & relasi komposisi ke wallet (User)
-│   └── wallet.py          # WalletBase (ABC) & DigitalWallet
+│   ├── bill.py                  # BillPayment (pembayaran tagihan rutin)
+│   ├── expense.py               # GroupExpense (pengeluaran kelompok & bobot)
+│   ├── group.py                 # Group (anggota, SplitStrategy, dan pelunasan utang)
+│   ├── transaction.py           # Transaction (model log riwayat transaksi)
+│   ├── user.py                  # User (entitas USER / ADMIN & pemilik DigitalWallet)
+│   └── wallet.py                # WalletBase (ABC) & DigitalWallet (Observer Subject)
 ├── services/
-│   ├── reward.py          # Layanan perhitungan rasio & konversi poin reward (RewardSystem)
-│   └── simplifier.py      # Layanan kalkulasi ringkasan utang-piutang grup (DebtSimplifier)
+│   ├── observer.py              # BalanceObserver (ABC) & LowBalanceNotifier (Observer Pattern)
+│   ├── report.py                # MonthlyReportService (Laporan pengeluaran bulanan)
+│   ├── reward.py                # RewardSystem (perhitungan & konversi poin reward)
+│   ├── simplifier.py            # DebtSimplifier (greedy debt settlement algorithm)
+│   └── split_strategy.py        # SplitStrategy (ABC), FlatSplitStrategy, ProportionalSplitStrategy
 ├── tests/
-│   └── test_dompet_digital.py # Unit test pytest (12 test case) untuk modul inti OOP
+│   └── test_dompet_digital.py   # 22 unit test pytest (UTS, UAS, Patterns, SQLite, Web UI)
 └── utils/
-    ├── exporter.py        # Utilitas ekspor riwayat transaksi ke CSV (CSVExporter)
-    └── iterator.py        # Iterator penelusuran riwayat transaksi per kategori (TransactionIterator)
+    ├── exporter.py              # CSVExporter (SOLID SRP ekspor transaksi ke CSV)
+    └── iterator.py              # TransactionIterator (Iterator Pattern filter kategori & bulan)
 ```
-
----
-
-## Prasyarat
-
-- **Python 3.x** (dikembangkan dan diuji pada Python 3.13)
-- Seluruh fitur utama hanya menggunakan **Python Standard Library** (`abc`, `datetime`), sehingga tidak memerlukan instalasi paket eksternal.
 
 ---
 
 ## Cara Instalasi & Menjalankan Program
 
-1. **Clone repository ini:**
+1. **Clone repository & masuk ke folder proyek:**
    ```bash
-   git clone https://github.com/<username>/<nama-repository>.git
-   cd <nama-repository>
+   git clone https://github.com/alfin017a-create/dompet-digital-split-bill.git
+   cd dompet-digital-split-bill
    ```
 
-2. **(Opsional) Buat virtual environment dan cek dependensi:**
-   ```bash
+2. **Buat virtual environment & install dependensi (`flask`, `pytest`):**
+   ```powershell
    python -m venv .venv
-   # Windows PowerShell:
-   .venv\Scripts\Activate.ps1
-   # macOS / Linux:
-   source .venv/bin/activate
-
+   .\.venv\Scripts\Activate.ps1
    pip install -r requirements.txt
    ```
 
-3. **Jalankan program:**
+3. **Menjalankan mode CLI (langsung siap tanpa server database eksternal):**
    ```bash
    python main.py
    ```
+   *(File database `dompet_digital.db` otomatis dibuat pada pemakaian pertama.)*
 
-4. **Jalankan unit test (`pytest`):**
+4. **Menjalankan mode Web UI Dashboard (Flask):**
+   ```bash
+   python web_app.py
+   ```
+   Lalu buka browser ke **`http://127.0.0.1:5000`**. Tersedia tombol **"Muat Data Demo"** di kanan atas untuk langsung mencoba data simulasi.
+
+5. **Menjalankan Unit Test (`pytest`):**
    ```bash
    python -m pytest -v
    ```

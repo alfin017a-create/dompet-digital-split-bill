@@ -14,3 +14,9 @@ class AccountFrozenException(Exception):
     """Diangkat saat transaksi dilakukan pada akun status dibekukan."""
     def __init__(self, message: str = "Transaksi gagal: Akun Anda sedang dibekukan (frozen)!"):
         super().__init__(message)
+
+
+class InvalidAmountException(ValueError):
+    """Diangkat saat nominal transaksi bernilai <= 0 atau tidak valid."""
+    def __init__(self, message: str = "Transaksi gagal: Nominal harus lebih besar dari 0!"):
+        super().__init__(message)

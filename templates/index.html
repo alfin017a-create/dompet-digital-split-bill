@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dompet Digital & Split Bill — Web Dashboard</title>
+  <style>
+    :root {
+      --navy: #003087;
+      --blue: #0055a5;
+      --soft: #f4f7fc;
+      --card: #ffffff;
+      --border: #d9e2ef;
+      --text: #172b4d;
+      --muted: #5b6b82;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--soft);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(120deg, var(--navy), var(--blue));
+      color: #fff;
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0, 48, 135, 0.2);
+    }
+    header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    header p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .badge {
+      background: rgba(255,255,255,0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    main { max-width: 1280px; margin: 20px auto; padding: 0 20px 40px; }
+    .flash {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    .flash.success { background: var(--green-bg); color: var(--green); border-color: #86efac; }
+    .flash.danger { background: var(--red-bg); color: var(--red); border-color: #fca5a5; }
+    .flash.warning { background: var(--amber-bg); color: var(--amber); border-color: #fcd34d; }
+    .flash.info { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      border-left: 4px solid var(--navy);
+    }
+    .kpi .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi .val { font-size: 22px; font-weight: 700; color: var(--navy); margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: var(--navy);
+      border-bottom: 2px solid #edf2f7;
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 8px; }
+    label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+    input, select {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+    }
+    button, .btn {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    button:hover, .btn:hover { background: var(--blue); }
+    .btn-light { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.45); }
+    .btn-danger { background: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-success { background: #15803d; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    th {
+      background: var(--navy);
+      color: #fff;
+      text-align: left;
+      padding: 6px 7px;
+      font-weight: 600;
+    }
+    td { padding: 6px 7px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .pill { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; display: inline-block; white-space: nowrap; }
+    .pill-ok { background: var(--green-bg); color: var(--green); }
+    .pill-bad { background: var(--red-bg); color: var(--red); }
+    .pill-admin { background: #ede9fe; color: #5b21b6; }
+    .bar-wrap { background: #e2e8f0; border-radius: 999px; height: 8px; width: 100%; overflow: hidden; margin-top: 4px; }
+    .bar-fill { background: var(--blue); height: 100%; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .inline-form { display: inline; }
+    .scroll-x { overflow-x: auto; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Dompet Digital &amp; Split Bill — Web Dashboard</h1>
+    <p>Proyek OOP Kelompok 2 (11.OODP.201) &bull; Python + Strategy / Observer / Iterator / Repository + SQLite3 + Flask</p>
+  </div>
+  <div class="header-actions">
+    <span class="badge">DB: SQLite ({{ db_counts['users'] }} user, {{ db_counts['transactions'] }} trx)</span>
+    <form class="inline-form" method="post" action="{{ url_for('seed_demo') }}">
+      <button type="submit" class="btn-light">Muat Data Demo</button>
+    </form>
+    <form class="inline-form" method="post" action="{{ url_for('reset_db') }}">
+      <button type="submit" class="btn-danger">Reset DB</button>
+    </form>
+  </div>
+</header>
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="label">Total Pengguna Terdaftar</div>
+      <div class="val">{{ users|length }}</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Akumulasi Saldo Sistem</div>
+      <div class="val">Rp{{ "{:,.0f}".format(total_balance) }}</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Total Riwayat Transaksi</div>
+      <div class="val">{{ total_trx }}</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Grup Split Bill Aktif</div>
+      <div class="val">{{ groups|length }}</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>1. Pengguna, Saldo &amp; Admin Freeze/Unfreeze</h2>
+      <form method="post" action="{{ url_for('register_user') }}">
+        <div class="form-row">
+          <div><label>ID User</label><input name="user_id" placeholder="U01" required /></div>
+          <div><label>Username</label><input name="username" placeholder="jonathan" required /></div>
+          <div><label>Email</label><input name="email" placeholder="user@mikroskil.ac.id" required /></div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Peran (UC-01)</label>
+            <select name="role"><option value="USER">USER</option><option value="ADMIN">ADMIN</option></select>
+          </div>
+          <div><label>Limit Harian (Rp)</label><input name="daily_limit" type="number" value="2000000" /></div>
+          <div><label>Batas Saldo Min (Observer)</label><input name="min_balance" type="number" value="50000" /></div>
+        </div>
+        <button type="submit">Daftarkan Pengguna</button>
+      </form>
+
+      <div class="scroll-x">
+        <table>
+          <thead><tr><th>Username</th><th>Role</th><th>Saldo</th><th>Poin</th><th>Status</th><th>Aksi Admin</th></tr></thead>
+          <tbody>
+          {% for uname, u in users.items() %}
+            {% set w = u.get_wallet() %}
+            <tr>
+              <td><a href="{{ url_for('index', user=uname, group=selected_group, table=selected_table) }}"><strong>{{ uname }}</strong></a></td>
+              <td>{% if u.is_admin() %}<span class="pill pill-admin">ADMIN</span>{% else %}USER{% endif %}</td>
+              <td>Rp{{ "{:,.0f}".format(w.saldo) }}</td>
+              <td>{{ w.reward_poin }}</td>
+              <td>
+                {% if w.is_frozen %}<span class="pill pill-bad">Dibekukan</span>
+                {% else %}<span class="pill pill-ok">Aktif</span>{% endif %}
+              </td>
+              <td>
+                <form class="inline-form" method="post" action="{{ url_for('toggle_freeze') }}">
+                  <input type="hidden" name="username" value="{{ uname }}" />
+                  <button type="submit" class="btn-outline">{{ "Unfreeze" if w.is_frozen else "Freeze" }}</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="muted">Belum ada pengguna. Klik "Muat Data Demo" atau daftarkan pengguna baru.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Transaksi Wallet, Tagihan &amp; Tukar Poin</h2>
+      <form method="post" action="{{ url_for('topup') }}" style="margin-bottom:12px;">
+        <div class="form-row">
+          <div>
+            <label>Top Up ke Akun</label>
+            <select name="username">{% for uname in users %}<option value="{{ uname }}" {% if uname==selected_user %}selected{% endif %}>{{ uname }}</option>{% endfor %}</select>
+          </div>
+          <div>
+            <label>Metode Pembayaran</label>
+            <select name="method"><option value="TRANSFER">Transfer Bank</option><option value="VA">Virtual Account</option><option value="QRIS">QRIS</option></select>
+          </div>
+          <div><label>Nominal (Rp)</label><input name="amount" type="number" placeholder="500000" required /></div>
+        </div>
+        <button type="submit">Top Up Saldo</button>
+      </form>
+
+      <form method="post" action="{{ url_for('transfer') }}" style="margin-bottom:12px;">
+        <div class="form-row">
+          <div>
+            <label>Pengirim</label>
+            <select name="sender">{% for uname in users %}<option value="{{ uname }}">{{ uname }}</option>{% endfor %}</select>
+          </div>
+          <div>
+            <label>Penerima</label>
+            <select name="receiver">{% for uname in users %}<option value="{{ uname }}" {% if loop.index==2 %}selected{% endif %}>{{ uname }}</option>{% endfor %}</select>
+          </div>
+          <div><label>Nominal Transfer (Rp)</label><input name="amount" type="number" placeholder="100000" required /></div>
+        </div>
+        <button type="submit">Transfer Saldo</button>
+      </form>
+
+      <div class="form-row">
+        <form method="post" action="{{ url_for('pay_bill') }}">
+          <div class="form-row">
+            <div><label>Bayar Tagihan (Akun)</label><select name="username">{% for uname in users %}<option value="{{ uname }}">{{ uname }}</option>{% endfor %}</select></div>
+            <div><label>Kategori</label><select name="category"><option value="LISTRIK">LISTRIK (PLN)</option><option value="AIR">AIR (PDAM)</option><option value="INTERNET">INTERNET</option></select></div>
+            <div><label>No. Pelanggan</label><input name="bill_id" placeholder="PLN-01" required /></div>
+            <div><label>Nominal (Rp)</label><input name="amount" type="number" placeholder="75000" required /></div>
+          </div>
+          <button type="submit">Bayar Tagihan</button>
+        </form>
+      </div>
+
+      <form method="post" action="{{ url_for('redeem') }}" style="margin-top:10px;">
+        <div class="form-row">
+          <div><label>Tukar Poin Reward (1 poin = Rp100)</label><select name="username">{% for uname in users %}<option value="{{ uname }}">{{ uname }}</option>{% endfor %}</select></div>
+          <div><label>Jumlah Poin</label><input name="poin" type="number" placeholder="10" required /></div>
+          <div style="display:flex;align-items:flex-end;"><button type="submit" class="btn-success">Tukar Poin ke Saldo</button></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="grid-2" id="section-split">
+    <div class="card">
+      <h2>3. Buat Grup &amp; Catat Pengeluaran (Strategy Pattern)</h2>
+      <form method="post" action="{{ url_for('create_group') }}" style="margin-bottom:14px;">
+        <div class="form-row">
+          <div><label>ID Grup</label><input name="group_id" placeholder="G01" required /></div>
+          <div><label>Nama Grup</label><input name="group_name" placeholder="Liburan Bali" required /></div>
+          <div>
+            <label>Strategi Split</label>
+            <select name="split_mode"><option value="FLAT">Rata (FlatSplitStrategy)</option><option value="PROPORTIONAL">Proporsional Berbobot</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div><label>Anggota &amp; Bobot (format: jonathan:2, alfin:1)</label><input name="weights" placeholder="jonathan:2, alfin:1, vincent:1" required /></div>
+        </div>
+        <button type="submit">Buat Grup Split Bill</button>
+      </form>
+
+      <form method="post" action="{{ url_for('add_group_expense') }}">
+        <div class="form-row">
+          <div><label>Grup</label><select name="group_name">{% for gname in groups %}<option value="{{ gname }}" {% if gname==selected_group %}selected{% endif %}>{{ gname }}</option>{% endfor %}</select></div>
+          <div><label>Pembayar Awal</label><select name="payer">{% for uname in users %}<option value="{{ uname }}">{{ uname }}</option>{% endfor %}</select></div>
+          <div><label>Deskripsi</label><input name="description" placeholder="Makan Malam" required /></div>
+          <div><label>Nominal (Rp)</label><input name="amount" type="number" placeholder="200000" required /></div>
+        </div>
+        <button type="submit">Catat Pengeluaran Grup</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>
+        4. Hasil Split Bill &amp; Simplifikasi Utang
+        {% if groups %}
+        <span class="muted">
+          Mode:
+          <a href="{{ url_for('index', user=selected_user, group=selected_group, strategy='FLAT') }}">Flat</a> |
+          <a href="{{ url_for('index', user=selected_user, group=selected_group, strategy='PROPORTIONAL') }}">Proporsional</a>
+        </span>
+        {% endif %}
+      </h2>
+      {% if group_analysis %}
+        <p class="muted">
+          Grup: <strong>{{ group_analysis['group'].get_group_name() }}</strong> &bull; Strategi Aktif: <strong>{{ group_analysis['mode'] }}</strong>
+        </p>
+        <div class="scroll-x">
+        <table>
+          <thead><tr><th>Anggota</th><th>Bobot</th><th>Beban Tagihan</th><th>Saldo Bersih</th></tr></thead>
+          <tbody>
+          {% for uname, share in group_analysis['split'].items() %}
+            {% set bal = group_analysis['balances'].get(uname, 0.0) %}
+            <tr>
+              <td>{{ uname }}</td>
+              <td>{{ group_analysis['weights'].get(uname, 1.0) }}</td>
+              <td>Rp{{ "{:,.0f}".format(share) }}</td>
+              <td>
+                {% if bal > 0.01 %}<span class="pill pill-ok">+Rp{{ "{:,.0f}".format(bal) }} (Piutang)</span>
+                {% elif bal < -0.01 %}<span class="pill pill-bad">-Rp{{ "{:,.0f}".format(-bal) }} (Utang)</span>
+                {% else %}<span class="pill">Rp0 (Lunas)</span>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        </div>
+
+        <h3 style="font-size:13px;color:var(--navy);margin:12px 0 6px;">Rekomendasi Transfer Minimal &amp; Tandai Lunas</h3>
+        {% for st in group_analysis['settlements'] %}
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:6px;">
+            <span><strong>{{ st['from'] }}</strong> &rarr; <strong>{{ st['to'] }}</strong>: Rp{{ "{:,.2f}".format(st['amount']) }}</span>
+            <form class="inline-form" method="post" action="{{ url_for('settle_group_debt') }}">
+              <input type="hidden" name="group_name" value="{{ group_analysis['group'].get_group_name() }}" />
+              <input type="hidden" name="payer" value="{{ st['from'] }}" />
+              <input type="hidden" name="receiver" value="{{ st['to'] }}" />
+              <input type="hidden" name="amount" value="{{ st['amount'] }}" />
+              <input type="hidden" name="pay_mode" value="WALLET" />
+              <button type="submit" class="btn-success">Lunasi via Wallet</button>
+            </form>
+          </div>
+        {% else %}
+          <p class="pill pill-ok">Seluruh utang anggota pada grup ini sudah lunas.</p>
+        {% endfor %}
+      {% else %}
+        <p class="muted">Belum ada grup split bill.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid-2" id="section-analytics">
+    <div class="card">
+      <h2>
+        5. Riwayat Transaksi (Iterator) &amp; Laporan Bulanan
+        {% if selected_user %}
+        <a class="btn btn-outline" href="{{ url_for('export_csv', username=selected_user) }}">Ekspor CSV ({{ selected_user }})</a>
+        {% endif %}
+      </h2>
+      <form method="get" action="{{ url_for('index') }}" class="form-row">
+        <div>
+          <label>Akun</label>
+          <select name="user">{% for uname in users %}<option value="{{ uname }}" {% if uname==selected_user %}selected{% endif %}>{{ uname }}</option>{% endfor %}</select>
+        </div>
+        <div><label>Kategori (Iterator)</label><input name="category" value="{{ category_filter }}" placeholder="SALDO/LISTRIK/SESAMA" /></div>
+        <div><label>Bulan (YYYY-MM)</label><input name="month" value="{{ month_filter }}" placeholder="2026-12" /></div>
+        <div style="display:flex;align-items:flex-end;"><button type="submit">Filter</button></div>
+      </form>
+
+      {% if monthly_report and monthly_report['categories'] %}
+      <div style="margin:10px 0;">
+        <div class="muted">Rekap Pengeluaran ({{ selected_user }}, Periode: {{ monthly_report['month'] }}) — Total: <strong>Rp{{ "{:,.2f}".format(monthly_report['total_amount']) }}</strong></div>
+        {% for cat, info in monthly_report['categories'].items() %}
+          <div style="margin-top:6px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;">
+              <span><strong>{{ cat }}</strong> ({{ info['count'] }}x)</span>
+              <span>Rp{{ "{:,.0f}".format(info['total']) }} ({{ info['percentage'] }}%)</span>
+            </div>
+            <div class="bar-wrap"><div class="bar-fill" style="width:{{ info['percentage'] }}%;"></div></div>
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="scroll-x">
+        <table>
+          <thead><tr><th>ID</th><th>Jenis</th><th>Kategori</th><th>Nominal</th><th>Waktu</th></tr></thead>
+          <tbody>
+          {% for tx in filtered_tx %}
+            <tr>
+              <td>{{ tx['trx_id'] }}</td>
+              <td>{{ tx['type'] }}</td>
+              <td>{{ tx['category'] }}</td>
+              <td>Rp{{ "{:,.2f}".format(tx['amount']) }}</td>
+              <td>{{ tx['timestamp'] }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="muted">Tidak ada riwayat sesuai filter.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>6. Inspeksi Langsung Database SQLite (dompet_digital.db)</h2>
+      <form method="get" action="{{ url_for('index') }}" class="form-row">
+        <input type="hidden" name="user" value="{{ selected_user }}" />
+        <input type="hidden" name="group" value="{{ selected_group }}" />
+        <div>
+          <label>Pilih Tabel SQLite</label>
+          <select name="table">
+            {% for tbl in allowed_tables %}
+              <option value="{{ tbl }}" {% if tbl==selected_table %}selected{% endif %}>{{ tbl }} ({{ db_counts[tbl] }} baris)</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end;"><button type="submit">Query Tabel</button></div>
+      </form>
+      <div class="scroll-x">
+        <table>
+          <thead><tr>{% for col in db_cols %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+          <tbody>
+          {% for row in db_rows %}
+            <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+          {% else %}
+            <tr><td colspan="{{ db_cols|length }}" class="muted">Tabel {{ selected_table }} masih kosong.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

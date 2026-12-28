@@ -1,5 +1,8 @@
-# Aplikasi utama berjalan menggunakan Python 3.x Standard Library (abc, datetime).
-# Tidak ada library pihak ketiga eksternal yang wajib diinstal untuk menjalankan `python main.py`.
+# Inti aplikasi CLI dan database SQLite berjalan menggunakan Python 3.x Standard Library (abc, datetime, json, pathlib, sqlite3).
+# Tidak ada dependensi eksternal wajib untuk menjalankan `python main.py`.
 
-# Library pengujian unit test:
+# Web UI Dashboard (opsional / fitur bonus Web UI):
+flask>=3.0.0
+
+# Pengujian Unit Test (wajib untuk tahap UAS):
 pytest>=8.0.0

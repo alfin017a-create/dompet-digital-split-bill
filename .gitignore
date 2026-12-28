@@ -10,8 +10,11 @@ env/
 .env
 .env.*
 
-# File CSV hasil ekspor runtime (Menu 9 CLI)
+# File CSV & Database lokal runtime
 riwayat_*.csv
+*.db
+*.sqlite
+*.sqlite3
 
 # Testing & IDE
 .pytest_cache/
