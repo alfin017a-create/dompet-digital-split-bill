@@ -32,6 +32,21 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
     def get_repo() -> DatabaseRepository:
         return DatabaseRepository(app.config["DB_PATH"])
 
+    VALID_TABS = ("overview", "wallet", "split", "analytics", "database")
+
+    def resolve_tab(raw_tab: str | None, fallback: str = "overview") -> str:
+        t = (raw_tab or "").strip().lower()
+        return t if t in VALID_TABS else fallback
+
+    def redirect_index(default_tab: str = "overview", **params):
+        tab = resolve_tab(request.values.get("tab"), fallback=default_tab)
+        clean_params = {"tab": tab}
+        for key in ("user", "group", "table", "strategy", "category", "month"):
+            val = params.get(key) or request.values.get(key)
+            if val:
+                clean_params[key] = val
+        return redirect(url_for("index", **clean_params))
+
     def flash_observer_alerts():
         notifier: LowBalanceNotifier = app.config["OBSERVER"]
         for msg in notifier.alerts:
@@ -44,6 +59,7 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
         notifier = app.config["OBSERVER"]
         users_db, groups_db = repo.load_all(observer=notifier)
 
+        active_tab = resolve_tab(request.args.get("tab"), fallback="overview")
         selected_user = request.args.get("user", "")
         if selected_user not in users_db and users_db:
             selected_user = next(iter(users_db))
@@ -105,16 +121,27 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
 
         total_balance = sum(u.get_wallet().saldo for u in users_db.values())
         total_trx = sum(len(u.get_wallet().history) for u in users_db.values())
+        available_categories = sorted(
+            {"SALDO", "SESAMA", "LISTRIK", "AIR", "INTERNET", "SPLIT_BILL", "REWARD"}
+            | {
+                t.category
+                for u in users_db.values()
+                for t in u.get_wallet().history
+                if getattr(t, "category", "")
+            }
+        )
 
         return render_template(
             "index.html",
             users=users_db,
             groups=groups_db,
+            active_tab=active_tab,
             selected_user=selected_user,
             selected_group=selected_group,
             category_filter=category_filter,
             month_filter=month_filter,
             split_override=split_override,
+            available_categories=available_categories,
             filtered_tx=filtered_tx,
             monthly_report=monthly_report,
             group_analysis=group_analysis,
@@ -164,7 +191,7 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
         repo.save_expense(grp.group_id, exp)
         flash_observer_alerts()
         flash("Data demo lengkap berhasil dimuat ke SQLite (3 user, transaksi, & grup Liburan Bali)!", "success")
-        return redirect(url_for("index"))
+        return redirect_index("overview")
 
     @app.route("/reset-db", methods=["POST"])
     def reset_db():
@@ -186,24 +213,24 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
             min_bal = float(request.form.get("min_balance", "50000") or 50000)
         except ValueError:
             flash("Limit harian dan batas minimum harus berupa angka valid.", "danger")
-            return redirect(url_for("index"))
+            return redirect_index("overview")
 
         if not uid or not uname or not email:
             flash("ID User, Username, dan Email wajib diisi.", "danger")
-            return redirect(url_for("index"))
+            return redirect_index("overview")
         if uname in users_db or any(u.get_user_id() == uid for u in users_db.values()):
             flash("ID User atau Username sudah terdaftar!", "danger")
-            return redirect(url_for("index"))
+            return redirect_index("overview")
         if limit < 0 or min_bal < 0:
             flash("Limit harian dan batas saldo minimum tidak boleh negatif!", "danger")
-            return redirect(url_for("index"))
+            return redirect_index("overview")
 
         w = DigitalWallet(f"W_{uid}", 0.0, limit, min_bal, owner_name=uname)
         w.attach_observer(notifier)
         user = User(uid, uname, email, w, role="ADMIN" if role == "ADMIN" else "USER")
         repo.save_user(user)
         flash(f"Pengguna '{uname}' ({user.role}) berhasil didaftarkan.", "success")
-        return redirect(url_for("index", user=uname))
+        return redirect_index("overview", user=uname)
 
     @app.route("/topup", methods=["POST"])
     def topup():
@@ -214,20 +241,20 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
         method = request.form.get("method", "TRANSFER").strip()
         if uname not in users_db:
             flash("Pengguna tidak ditemukan.", "danger")
-            return redirect(url_for("index"))
+            return redirect_index("wallet")
         try:
             amt = float(request.form.get("amount", "0"))
             w = users_db[uname].get_wallet()
             if not w.top_up(amt, method=method):
                 flash("Nominal top up harus lebih besar dari 0!", "danger")
-                return redirect(url_for("index", user=uname))
+                return redirect_index("wallet", user=uname)
             repo.sync_wallet(w)
             flash(f"Top up Rp{amt:,.2f} via {method} ke {uname} berhasil!", "success")
         except AccountFrozenException as e:
             flash(str(e), "danger")
         except ValueError:
             flash("Nominal harus berupa angka.", "danger")
-        return redirect(url_for("index", user=uname))
+        return redirect_index("wallet", user=uname)
 
     @app.route("/transfer", methods=["POST"])
     def transfer():
@@ -239,7 +266,7 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
         receiver = request.form.get("receiver", "").strip()
         if sender not in users_db or receiver not in users_db:
             flash("Pengirim atau penerima tidak ditemukan.", "danger")
-            return redirect(url_for("index"))
+            return redirect_index("wallet")
         try:
             amt = float(request.form.get("amount", "0"))
             w_s = users_db[sender].get_wallet()
@@ -257,7 +284,7 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
             ValueError,
         ) as e:
             flash(str(e), "danger")
-        return redirect(url_for("index", user=sender))
+        return redirect_index("wallet", user=sender)
 
     @app.route("/bill", methods=["POST"])
     def pay_bill():
@@ -270,7 +297,7 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
         bill_id = request.form.get("bill_id", "").strip() or "BILL-001"
         if uname not in users_db:
             flash("Pengguna tidak ditemukan.", "danger")
-            return redirect(url_for("index"))
+            return redirect_index("wallet")
         try:
             amt = float(request.form.get("amount", "0"))
             w = users_db[uname].get_wallet()
@@ -280,7 +307,7 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
             flash(f"Tagihan {category} [{bill_id}] sebesar Rp{amt:,.2f} berhasil dibayar!", "success")
         except (InsufficientFundsException, AccountFrozenException, InvalidAmountException, ValueError) as e:
             flash(str(e), "danger")
-        return redirect(url_for("index", user=uname))
+        return redirect_index("wallet", user=uname)
 
     @app.route("/redeem", methods=["POST"])
     def redeem():
@@ -289,7 +316,7 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
         uname = request.form.get("username", "").strip()
         if uname not in users_db:
             flash("Pengguna tidak ditemukan.", "danger")
-            return redirect(url_for("index"))
+            return redirect_index("wallet")
         try:
             pts = int(request.form.get("poin", "0"))
             w = users_db[uname].get_wallet()
@@ -300,7 +327,7 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
                 flash("Jumlah poin tidak valid atau tidak mencukupi.", "danger")
         except (AccountFrozenException, ValueError) as e:
             flash(str(e), "danger")
-        return redirect(url_for("index", user=uname))
+        return redirect_index("wallet", user=uname)
 
     @app.route("/freeze", methods=["POST"])
     def toggle_freeze():
@@ -309,7 +336,7 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
         uname = request.form.get("username", "").strip()
         if uname not in users_db:
             flash("Pengguna tidak ditemukan.", "danger")
-            return redirect(url_for("index"))
+            return redirect_index("overview")
         w = users_db[uname].get_wallet()
         new_status = not w.is_frozen
         w.set_frozen_status(new_status)
@@ -318,7 +345,7 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
             f"[Admin] Akun '{uname}' sekarang berstatus {'DIBEKUKAN' if new_status else 'AKTIF'}.",
             "info",
         )
-        return redirect(url_for("index", user=uname))
+        return redirect_index("overview", user=uname)
 
     @app.route("/groups", methods=["POST"])
     def create_group():
@@ -331,10 +358,10 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
 
         if not gid or not gname:
             flash("ID Grup dan Nama Grup wajib diisi.", "danger")
-            return redirect(url_for("index"))
+            return redirect_index("split")
         if gname in groups_db or any(g.group_id == gid for g in groups_db.values()):
             flash("ID atau Nama Grup sudah terdaftar.", "danger")
-            return redirect(url_for("index"))
+            return redirect_index("split")
 
         strat = ProportionalSplitStrategy() if mode == "PROPORTIONAL" else FlatSplitStrategy()
         group = Group(gid, gname, split_strategy=strat)
@@ -357,11 +384,11 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
 
         if not group.get_members():
             flash("Minimal tambahkan 1 username anggota terdaftar (misal: jonathan:2, alfin:1).", "danger")
-            return redirect(url_for("index"))
+            return redirect_index("split")
 
         repo.save_group(group)
         flash(f"Grup '{gname}' ({mode}) berhasil dibuat!", "success")
-        return redirect(url_for("index", group=gname))
+        return redirect_index("split", group=gname)
 
     @app.route("/groups/expense", methods=["POST"])
     def add_group_expense():
@@ -374,7 +401,7 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
         desc = request.form.get("description", "").strip()
         if gname not in groups_db or payer not in users_db:
             flash("Grup atau pembayar tidak ditemukan.", "danger")
-            return redirect(url_for("index"))
+            return redirect_index("split")
         try:
             amt = float(request.form.get("amount", "0"))
             g = groups_db[gname]
@@ -388,7 +415,7 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
             flash(f"Pengeluaran '{desc}' Rp{amt:,.2f} ditambahkan ke grup '{gname}'!", "success")
         except (InsufficientFundsException, AccountFrozenException, InvalidAmountException, ValueError) as e:
             flash(str(e), "danger")
-        return redirect(url_for("index", group=gname))
+        return redirect_index("split", group=gname)
 
     @app.route("/groups/settle", methods=["POST"])
     def settle_group_debt():
@@ -402,14 +429,14 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
         pay_mode = request.form.get("pay_mode", "WALLET").strip().upper()
         if gname not in groups_db:
             flash("Grup tidak ditemukan.", "danger")
-            return redirect(url_for("index"))
+            return redirect_index("split")
         try:
             amt = float(request.form.get("amount", "0"))
             g = groups_db[gname]
             if pay_mode == "WALLET":
                 if payer not in users_db or receiver not in users_db:
                     flash("Akun pengirim/penerima tidak valid.", "danger")
-                    return redirect(url_for("index", group=gname))
+                    return redirect_index("split", group=gname)
                 users_db[payer].get_wallet().transfer(users_db[receiver], amt)
                 repo.sync_wallet(users_db[payer].get_wallet())
                 repo.sync_wallet(users_db[receiver].get_wallet())
@@ -425,7 +452,7 @@ def create_app(db_path: str | Path = DEFAULT_DB_PATH) -> Flask:
             ValueError,
         ) as e:
             flash(str(e), "danger")
-        return redirect(url_for("index", group=gname))
+        return redirect_index("split", group=gname)
 
     @app.route("/export-csv/<username>")
     def export_csv(username: str):

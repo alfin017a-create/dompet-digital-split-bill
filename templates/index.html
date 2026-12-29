@@ -3,466 +3,1055 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dompet Digital & Split Bill — Web Dashboard</title>
+  <title>Dompet Digital &amp; Split Bill — Web Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23003087'%3E%3Crect width='24' height='24' rx='6' fill='%23003087'/%3E%3Cpath d='M19 8V6a1 1 0 0 0-1-1H6a2 2 0 0 0 0 4h13a1 1 0 0 1 1 1v3h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-1' stroke='%23fff' stroke-width='1.8' fill='none'/%3E%3Cpath d='M4 7v11a2 2 0 0 0 2 2h12a1 1 0 0 0 1-1v-2' stroke='%23fff' stroke-width='1.8' fill='none'/%3E%3C/svg%3E" />
   <style>
     :root {
       --navy: #003087;
+      --navy-deep: #0f172a;
       --blue: #0055a5;
-      --soft: #f4f7fc;
+      --blue-soft: #eff6ff;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --border: #d9e2ef;
-      --text: #172b4d;
-      --muted: #5b6b82;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
       --green: #15803d;
       --green-bg: #dcfce7;
       --red: #b91c1c;
       --red-bg: #fee2e2;
       --amber: #b45309;
       --amber-bg: #fef3c7;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--soft);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
       color: var(--text);
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Top App Header */
     header {
-      background: linear-gradient(120deg, var(--navy), var(--blue));
+      background: linear-gradient(125deg, #091e42 0%, var(--navy) 52%, var(--blue) 100%);
       color: #fff;
-      padding: 16px 28px;
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 18px rgba(9, 30, 66, 0.22);
+    }
+    .header-inner {
+      max-width: 1300px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      box-shadow: 0 2px 10px rgba(0, 48, 135, 0.2);
     }
-    header h1 { margin: 0; font-size: 20px; font-weight: 700; }
-    header p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand p { margin: 1px 0 0; font-size: 12px; color: rgba(255, 255, 255, 0.85); }
     .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .badge {
-      background: rgba(255,255,255,0.18);
-      padding: 4px 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
+      white-space: nowrap;
     }
-    main { max-width: 1280px; margin: 20px auto; padding: 0 20px 40px; }
+
+    main { max-width: 1300px; margin: 14px auto 36px; padding: 0 20px; }
+
+    /* Flash Alerts */
+    .flash-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
     .flash {
       padding: 10px 14px;
-      border-radius: 8px;
-      margin-bottom: 12px;
+      border-radius: 10px;
+      font-size: 13px;
       font-weight: 500;
       border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
     .flash.success { background: var(--green-bg); color: var(--green); border-color: #86efac; }
     .flash.danger { background: var(--red-bg); color: var(--red); border-color: #fca5a5; }
     .flash.warning { background: var(--amber-bg); color: var(--amber); border-color: #fcd34d; }
     .flash.info { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+
+    /* KPI Cards */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(170px, 1fr));
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 12px;
     }
     .kpi {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      border-left: 4px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
     }
-    .kpi .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; }
-    .kpi .val { font-size: 22px; font-weight: 700; color: var(--navy); margin-top: 4px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .kpi::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--navy);
+    }
+    .kpi.kpi-green::before { background: var(--green); }
+    .kpi.kpi-blue::before { background: var(--blue); }
+    .kpi.kpi-purple::before { background: var(--purple); }
+    .kpi .label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+    }
+    .kpi .val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy-deep);
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+    .kpi .sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    /* Tab Bar */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: #f8fafc; color: var(--navy); }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 48, 135, 0.25);
+    }
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      color: inherit;
+    }
+    .tab-btn.active .tab-count { background: rgba(255, 255, 255, 0.22); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Grid & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+    .grid-overview { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 14px; align-items: start; }
+    .grid-split { display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 14px; align-items: start; }
+    .grid-analytics { display: grid; grid-template-columns: 1.3fr 0.85fr; gap: 14px; align-items: start; }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
     }
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 15px;
-      color: var(--navy);
-      border-bottom: 2px solid #edf2f7;
-      padding-bottom: 6px;
+    .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid #edf2f7;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
     }
-    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 8px; }
-    label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+    .card-header h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .card-desc { margin: -4px 0 10px; font-size: 12px; color: var(--muted); }
+
+    /* Forms & Inputs */
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .field { margin-bottom: 10px; }
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 4px;
+    }
     input, select {
       width: 100%;
-      padding: 7px 9px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
       font-size: 13px;
-      background: #fff;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 85, 165, 0.14);
+    }
+
+    /* Buttons */
     button, .btn {
       background: var(--navy);
       color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 7px 13px;
-      font-size: 12px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.05s;
     }
     button:hover, .btn:hover { background: var(--blue); }
-    .btn-light { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.45); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .btn-light {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #fff;
+    }
+    .btn-light:hover { background: rgba(255, 255, 255, 0.26); }
     .btn-danger { background: #dc2626; }
     .btn-danger:hover { background: #b91c1c; }
     .btn-success { background: #15803d; }
-    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
-    th {
-      background: var(--navy);
-      color: #fff;
-      text-align: left;
-      padding: 6px 7px;
-      font-weight: 600;
+    .btn-success:hover { background: #166534; }
+    .btn-outline { background: #fff; color: var(--navy); border-color: var(--border-strong); }
+    .btn-outline:hover { background: var(--blue-soft); border-color: var(--blue); color: var(--navy); }
+    .inline-form { display: inline-flex; margin: 0; }
+
+    /* Pills & Segmented Controls */
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+      white-space: nowrap;
     }
-    td { padding: 6px 7px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
-    tr:nth-child(even) td { background: #f8fafc; }
-    .pill { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; display: inline-block; white-space: nowrap; }
     .pill-ok { background: var(--green-bg); color: var(--green); }
     .pill-bad { background: var(--red-bg); color: var(--red); }
-    .pill-admin { background: #ede9fe; color: #5b21b6; }
-    .bar-wrap { background: #e2e8f0; border-radius: 999px; height: 8px; width: 100%; overflow: hidden; margin-top: 4px; }
-    .bar-fill { background: var(--blue); height: 100%; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .inline-form { display: inline; }
-    .scroll-x { overflow-x: auto; }
+    .pill-warn { background: var(--amber-bg); color: var(--amber); }
+    .pill-blue { background: #dbeafe; color: #1d4ed8; }
+    .pill-admin { background: var(--purple-bg); color: var(--purple); }
+    .pill-muted { background: #e2e8f0; color: #475569; }
+
+    .seg-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .seg-link {
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .seg-link:hover { color: var(--navy); }
+    .seg-link.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Quick Chips */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      background: #f8fafc;
+      color: var(--navy);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--blue-soft); border-color: var(--blue); }
+
+    /* Tables */
+    .scroll-x { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      background: #f8fafc;
+      color: #334155;
+      text-align: left;
+      padding: 9px 10px;
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+    tr.row-selected td { background: #eff6ff; }
+    a.user-link { color: var(--navy); text-decoration: none; font-weight: 700; }
+    a.user-link:hover { text-decoration: underline; }
+
+    /* Active Wallet Banner */
+    .wallet-banner {
+      background: linear-gradient(120deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 11px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .wallet-meta { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+    .wallet-stat span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .wallet-stat strong { font-size: 15px; color: var(--navy-deep); }
+
+    /* Settlement Item & Report Bar */
+    .settle-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .settle-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .bar-wrap { background: #e2e8f0; border-radius: 999px; height: 9px; width: 100%; overflow: hidden; margin-top: 5px; }
+    .bar-fill { background: linear-gradient(90deg, var(--navy), var(--blue)); height: 100%; border-radius: 999px; }
+
+    .db-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .db-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #f8fafc;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .db-pill:hover { border-color: var(--blue); background: var(--blue-soft); }
+    .db-pill.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .db-pill .cnt {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.08);
+    }
+    .db-pill.active .cnt { background: rgba(255, 255, 255, 0.22); }
+
+    .empty-box {
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px dashed var(--border-strong);
+      background: #f8fafc;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .muted { color: var(--muted); font-size: 12.5px; }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-overview, .grid-split, .grid-analytics { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1>Dompet Digital &amp; Split Bill — Web Dashboard</h1>
-    <p>Proyek OOP Kelompok 2 (11.OODP.201) &bull; Python + Strategy / Observer / Iterator / Repository + SQLite3 + Flask</p>
-  </div>
-  <div class="header-actions">
-    <span class="badge">DB: SQLite ({{ db_counts['users'] }} user, {{ db_counts['transactions'] }} trx)</span>
-    <form class="inline-form" method="post" action="{{ url_for('seed_demo') }}">
-      <button type="submit" class="btn-light">Muat Data Demo</button>
-    </form>
-    <form class="inline-form" method="post" action="{{ url_for('reset_db') }}">
-      <button type="submit" class="btn-danger">Reset DB</button>
-    </form>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Dompet Digital &amp; Split Bill — Web Dashboard</h1>
+        <p>Kelompok 2 (11.OODP.201) &bull; Python OOP + Strategy / Observer / Iterator / Repository + SQLite3</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="badge num">SQLite: {{ db_counts['users'] }} user &bull; {{ db_counts['transactions'] }} trx</span>
+      <form class="inline-form" method="post" action="{{ url_for('seed_demo') }}">
+        <input type="hidden" name="tab" class="tab-hidden-input" value="{{ active_tab }}" />
+        <button type="submit" class="btn-light">Muat Data Demo</button>
+      </form>
+      <form class="inline-form" method="post" action="{{ url_for('reset_db') }}"
+            onsubmit="return confirm('Kosongkan seluruh data di database SQLite?');">
+        <button type="submit" class="btn-danger">Reset DB</button>
+      </form>
+    </div>
   </div>
 </header>
 
 <main>
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-      {% for cat, msg in messages %}
-        <div class="flash {{ cat }}">{{ msg }}</div>
-      {% endfor %}
+      <div class="flash-stack">
+        {% for cat, msg in messages %}
+          <div class="flash {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      </div>
     {% endif %}
   {% endwith %}
 
-  <div class="kpi-grid">
+  <!-- KPI Ringkasan -->
+  <section class="kpi-grid" aria-label="Statistik Sistem">
     <div class="kpi">
-      <div class="label">Total Pengguna Terdaftar</div>
-      <div class="val">{{ users|length }}</div>
+      <div class="label">Total Pengguna</div>
+      <div class="val num">{{ users|length }}</div>
+      <div class="sub">Akun terdaftar di SQLite</div>
     </div>
-    <div class="kpi">
-      <div class="label">Akumulasi Saldo Sistem</div>
-      <div class="val">Rp{{ "{:,.0f}".format(total_balance) }}</div>
+    <div class="kpi kpi-green">
+      <div class="label">Akumulasi Saldo</div>
+      <div class="val num">Rp{{ "{:,.0f}".format(total_balance) }}</div>
+      <div class="sub">Total dana aktif semua wallet</div>
     </div>
-    <div class="kpi">
-      <div class="label">Total Riwayat Transaksi</div>
-      <div class="val">{{ total_trx }}</div>
+    <div class="kpi kpi-blue">
+      <div class="label">Riwayat Transaksi</div>
+      <div class="val num">{{ total_trx }}</div>
+      <div class="sub">Tercatat pada objek Transaction</div>
     </div>
-    <div class="kpi">
-      <div class="label">Grup Split Bill Aktif</div>
-      <div class="val">{{ groups|length }}</div>
-    </div>
-  </div>
-
-  <div class="grid-2">
-    <div class="card">
-      <h2>1. Pengguna, Saldo &amp; Admin Freeze/Unfreeze</h2>
-      <form method="post" action="{{ url_for('register_user') }}">
-        <div class="form-row">
-          <div><label>ID User</label><input name="user_id" placeholder="U01" required /></div>
-          <div><label>Username</label><input name="username" placeholder="jonathan" required /></div>
-          <div><label>Email</label><input name="email" placeholder="user@mikroskil.ac.id" required /></div>
-        </div>
-        <div class="form-row">
-          <div>
-            <label>Peran (UC-01)</label>
-            <select name="role"><option value="USER">USER</option><option value="ADMIN">ADMIN</option></select>
-          </div>
-          <div><label>Limit Harian (Rp)</label><input name="daily_limit" type="number" value="2000000" /></div>
-          <div><label>Batas Saldo Min (Observer)</label><input name="min_balance" type="number" value="50000" /></div>
-        </div>
-        <button type="submit">Daftarkan Pengguna</button>
-      </form>
-
-      <div class="scroll-x">
-        <table>
-          <thead><tr><th>Username</th><th>Role</th><th>Saldo</th><th>Poin</th><th>Status</th><th>Aksi Admin</th></tr></thead>
-          <tbody>
-          {% for uname, u in users.items() %}
-            {% set w = u.get_wallet() %}
-            <tr>
-              <td><a href="{{ url_for('index', user=uname, group=selected_group, table=selected_table) }}"><strong>{{ uname }}</strong></a></td>
-              <td>{% if u.is_admin() %}<span class="pill pill-admin">ADMIN</span>{% else %}USER{% endif %}</td>
-              <td>Rp{{ "{:,.0f}".format(w.saldo) }}</td>
-              <td>{{ w.reward_poin }}</td>
-              <td>
-                {% if w.is_frozen %}<span class="pill pill-bad">Dibekukan</span>
-                {% else %}<span class="pill pill-ok">Aktif</span>{% endif %}
-              </td>
-              <td>
-                <form class="inline-form" method="post" action="{{ url_for('toggle_freeze') }}">
-                  <input type="hidden" name="username" value="{{ uname }}" />
-                  <button type="submit" class="btn-outline">{{ "Unfreeze" if w.is_frozen else "Freeze" }}</button>
-                </form>
-              </td>
-            </tr>
-          {% else %}
-            <tr><td colspan="6" class="muted">Belum ada pengguna. Klik "Muat Data Demo" atau daftarkan pengguna baru.</td></tr>
-          {% endfor %}
-          </tbody>
-        </table>
+    <div class="kpi kpi-purple">
+      <div class="label">Grup Split Bill</div>
+      <div class="val num">{{ groups|length }}</div>
+      <div class="sub">
+        {% if group_analysis %}Aktif: <strong>{{ group_analysis['group'].get_group_name() }}</strong>
+        {% else %}Belum ada grup aktif{% endif %}
       </div>
     </div>
+  </section>
 
-    <div class="card">
-      <h2>2. Transaksi Wallet, Tagihan &amp; Tukar Poin</h2>
-      <form method="post" action="{{ url_for('topup') }}" style="margin-bottom:12px;">
-        <div class="form-row">
-          <div>
-            <label>Top Up ke Akun</label>
-            <select name="username">{% for uname in users %}<option value="{{ uname }}" {% if uname==selected_user %}selected{% endif %}>{{ uname }}</option>{% endfor %}</select>
-          </div>
-          <div>
-            <label>Metode Pembayaran</label>
-            <select name="method"><option value="TRANSFER">Transfer Bank</option><option value="VA">Virtual Account</option><option value="QRIS">QRIS</option></select>
-          </div>
-          <div><label>Nominal (Rp)</label><input name="amount" type="number" placeholder="500000" required /></div>
+  <!-- Navigasi Tab -->
+  <nav class="tab-bar" role="tablist" aria-label="Menu Utama Aplikasi">
+    <button type="button" class="tab-btn {% if active_tab=='overview' %}active{% endif %}" data-tab="overview" onclick="switchTab('overview')">
+      Ringkasan &amp; Akun <span class="tab-count num">{{ users|length }}</span>
+    </button>
+    <button type="button" class="tab-btn {% if active_tab=='wallet' %}active{% endif %}" data-tab="wallet" onclick="switchTab('wallet')">
+      Transaksi &amp; Tagihan
+    </button>
+    <button type="button" class="tab-btn {% if active_tab=='split' %}active{% endif %}" data-tab="split" onclick="switchTab('split')">
+      Split Bill &amp; Utang <span class="tab-count num">{{ groups|length }}</span>
+    </button>
+    <button type="button" class="tab-btn {% if active_tab=='analytics' %}active{% endif %}" data-tab="analytics" onclick="switchTab('analytics')">
+      Riwayat &amp; Laporan <span class="tab-count num">{{ total_trx }}</span>
+    </button>
+    <button type="button" class="tab-btn {% if active_tab=='database' %}active{% endif %}" data-tab="database" onclick="switchTab('database')">
+      Database SQLite <span class="tab-count">7 tabel</span>
+    </button>
+  </nav>
+
+  <!-- TAB 1: RINGKASAN & AKUN -->
+  <section id="panel-overview" class="tab-panel {% if active_tab=='overview' %}active{% endif %}">
+    <div class="grid-overview">
+      <div class="card">
+        <div class="card-header">
+          <h2>Daftar Pengguna, Saldo &amp; Kontrol Admin (UC-01)</h2>
+          <span class="muted">Klik username untuk pilih akun aktif</span>
         </div>
-        <button type="submit">Top Up Saldo</button>
-      </form>
-
-      <form method="post" action="{{ url_for('transfer') }}" style="margin-bottom:12px;">
-        <div class="form-row">
-          <div>
-            <label>Pengirim</label>
-            <select name="sender">{% for uname in users %}<option value="{{ uname }}">{{ uname }}</option>{% endfor %}</select>
-          </div>
-          <div>
-            <label>Penerima</label>
-            <select name="receiver">{% for uname in users %}<option value="{{ uname }}" {% if loop.index==2 %}selected{% endif %}>{{ uname }}</option>{% endfor %}</select>
-          </div>
-          <div><label>Nominal Transfer (Rp)</label><input name="amount" type="number" placeholder="100000" required /></div>
+        <div class="scroll-x">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Peran</th>
+                <th>Saldo Wallet</th>
+                <th>Poin</th>
+                <th>Status</th>
+                <th>Aksi Admin</th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for uname, u in users.items() %}
+              {% set w = u.get_wallet() %}
+              <tr class="{% if uname==selected_user %}row-selected{% endif %}">
+                <td>
+                  <a class="user-link" href="{{ url_for('index', tab='overview', user=uname, group=selected_group, table=selected_table) }}">{{ uname }}</a>
+                  <div class="muted" style="font-size:11px;">Min alert: Rp{{ "{:,.0f}".format(w.min_balance) }}</div>
+                </td>
+                <td>{% if u.is_admin() %}<span class="pill pill-admin">ADMIN</span>{% else %}<span class="pill pill-muted">USER</span>{% endif %}</td>
+                <td class="num"><strong>Rp{{ "{:,.0f}".format(w.saldo) }}</strong></td>
+                <td class="num">{{ w.reward_poin }}</td>
+                <td>
+                  {% if w.is_frozen %}<span class="pill pill-bad">Dibekukan</span>
+                  {% else %}<span class="pill pill-ok">Aktif</span>{% endif %}
+                </td>
+                <td>
+                  <form class="inline-form" method="post" action="{{ url_for('toggle_freeze') }}">
+                    <input type="hidden" name="tab" value="overview" />
+                    <input type="hidden" name="username" value="{{ uname }}" />
+                    <button type="submit" class="btn-outline btn-sm">{{ "Unfreeze" if w.is_frozen else "Freeze" }}</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" style="text-align:center;padding:22px;" class="muted">Belum ada pengguna. Klik <strong>Muat Data Demo</strong> di kanan atas atau daftarkan pengguna di formulir sebelah.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
         </div>
-        <button type="submit">Transfer Saldo</button>
-      </form>
+      </div>
 
-      <div class="form-row">
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <h2>Registrasi Pengguna Baru</h2>
+          </div>
+          <form method="post" action="{{ url_for('register_user') }}">
+            <input type="hidden" name="tab" value="overview" />
+            <div class="form-grid-2">
+              <div><label>ID User</label><input name="user_id" placeholder="U04" required /></div>
+              <div><label>Username</label><input name="username" placeholder="nealsen" required /></div>
+            </div>
+            <div class="form-grid-2">
+              <div><label>Email</label><input name="email" placeholder="user@mikroskil.ac.id" required /></div>
+              <div>
+                <label>Peran (UC-01)</label>
+                <select name="role"><option value="USER">USER</option><option value="ADMIN">ADMIN</option></select>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div><label>Limit Harian (Rp)</label><input name="daily_limit" type="number" value="2000000" /></div>
+              <div><label>Batas Saldo Min (Observer)</label><input name="min_balance" type="number" value="50000" /></div>
+            </div>
+            <button type="submit">Daftarkan Pengguna</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Grup Split Bill Terdaftar</h2>
+            <button type="button" class="btn-outline btn-sm" onclick="switchTab('split')">Buka Split Bill &rarr;</button>
+          </div>
+          {% if groups %}
+            {% for gname, grp in groups.items() %}
+              <div class="settle-item">
+                <div>
+                  <strong>{{ gname }}</strong>
+                  <div class="muted" style="font-size:11.5px;">{{ grp.get_members()|length }} anggota &bull; {{ grp.get_expenses()|length }} pengeluaran</div>
+                </div>
+                <a class="btn btn-outline btn-sm" href="{{ url_for('index', tab='split', user=selected_user, group=gname, table=selected_table) }}">Lihat Rincian</a>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-box">Belum ada grup split bill. Buat grup baru di tab <strong>Split Bill &amp; Utang</strong> atau klik <strong>Muat Data Demo</strong>.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: TRANSAKSI & TAGIHAN -->
+  <section id="panel-wallet" class="tab-panel {% if active_tab=='wallet' %}active{% endif %}">
+    {% if selected_user in users %}
+      {% set sel_u = users[selected_user] %}
+      {% set sel_w = sel_u.get_wallet() %}
+      <div class="wallet-banner">
+        <div>
+          <span class="muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;">Akun Aktif Dipilih</span>
+          <div style="font-size:16px;font-weight:800;color:var(--navy-deep);display:flex;align-items:center;gap:8px;">
+            {{ selected_user }}
+            {% if sel_w.is_frozen %}<span class="pill pill-bad">Dibekukan</span>{% else %}<span class="pill pill-ok">Aktif</span>{% endif %}
+          </div>
+          <div class="chip-row" style="margin-top:6px;">
+            {% for uname in users %}
+              <a class="chip" style="text-decoration:none;{% if uname==selected_user %}background:var(--navy);color:#fff;border-color:var(--navy);{% endif %}"
+                 href="{{ url_for('index', tab='wallet', user=uname, group=selected_group, table=selected_table) }}">{{ uname }}</a>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="wallet-meta">
+          <div class="wallet-stat"><span>Saldo Aktif</span><strong class="num">Rp{{ "{:,.0f}".format(sel_w.saldo) }}</strong></div>
+          <div class="wallet-stat"><span>Poin Reward</span><strong class="num">{{ sel_w.reward_poin }} poin (Rp{{ "{:,.0f}".format(sel_w.reward_poin * 100) }})</strong></div>
+          <div class="wallet-stat"><span>Batas Min Alert</span><strong class="num">Rp{{ "{:,.0f}".format(sel_w.min_balance) }}</strong></div>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><h2>Top Up Saldo Wallet</h2><span class="pill pill-ok">+ Poin Reward</span></div>
+        <p class="card-desc">Isi saldo menggunakan metode Transfer Bank, Virtual Account, atau QRIS.</p>
+        <form method="post" action="{{ url_for('topup') }}">
+          <input type="hidden" name="tab" value="wallet" />
+          <div class="form-grid-2">
+            <div>
+              <label>Akun Tujuan</label>
+              <select name="username">{% for uname in users %}<option value="{{ uname }}" {% if uname==selected_user %}selected{% endif %}>{{ uname }}</option>{% endfor %}</select>
+            </div>
+            <div>
+              <label>Metode Pembayaran</label>
+              <select name="method">
+                <option value="TRANSFER">Transfer Bank</option>
+                <option value="VA">Virtual Account</option>
+                <option value="QRIS">QRIS</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Nominal Top Up (Rp)</label><input name="amount" type="number" min="1" placeholder="500000" required /></div>
+          <button type="submit">Proses Top Up</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Transfer Antar-Pengguna</h2><span class="pill pill-blue">Cek Limit Harian</span></div>
+        <p class="card-desc">Validasi otomatis saldo, batas limit harian, akun frozen, dan notifikasi Observer.</p>
+        <form method="post" action="{{ url_for('transfer') }}">
+          <input type="hidden" name="tab" value="wallet" />
+          <div class="form-grid-2">
+            <div>
+              <label>Pengirim</label>
+              <select name="sender">{% for uname in users %}<option value="{{ uname }}" {% if uname==selected_user %}selected{% endif %}>{{ uname }}</option>{% endfor %}</select>
+            </div>
+            <div>
+              <label>Penerima</label>
+              <select name="receiver">{% for uname in users %}<option value="{{ uname }}" {% if uname != selected_user and loop.index <= 2 %}selected{% elif loop.index == 2 %}selected{% endif %}>{{ uname }}</option>{% endfor %}</select>
+            </div>
+          </div>
+          <div class="field"><label>Nominal Transfer (Rp)</label><input name="amount" type="number" min="1" placeholder="100000" required /></div>
+          <button type="submit">Kirim Transfer</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Bayar Tagihan Rutin</h2><span class="pill pill-muted">BillPayment</span></div>
+        <p class="card-desc">Pembayaran tagihan Listrik, Air (PDAM), dan Internet otomatis tercatat ke kategori masing-masing.</p>
         <form method="post" action="{{ url_for('pay_bill') }}">
-          <div class="form-row">
-            <div><label>Bayar Tagihan (Akun)</label><select name="username">{% for uname in users %}<option value="{{ uname }}">{{ uname }}</option>{% endfor %}</select></div>
-            <div><label>Kategori</label><select name="category"><option value="LISTRIK">LISTRIK (PLN)</option><option value="AIR">AIR (PDAM)</option><option value="INTERNET">INTERNET</option></select></div>
-            <div><label>No. Pelanggan</label><input name="bill_id" placeholder="PLN-01" required /></div>
-            <div><label>Nominal (Rp)</label><input name="amount" type="number" placeholder="75000" required /></div>
+          <input type="hidden" name="tab" value="wallet" />
+          <div class="form-grid-2">
+            <div><label>Akun Pembayar</label><select name="username">{% for uname in users %}<option value="{{ uname }}" {% if uname==selected_user %}selected{% endif %}>{{ uname }}</option>{% endfor %}</select></div>
+            <div><label>Kategori Tagihan</label><select name="category"><option value="LISTRIK">LISTRIK (PLN)</option><option value="AIR">AIR (PDAM)</option><option value="INTERNET">INTERNET</option></select></div>
+          </div>
+          <div class="form-grid-2">
+            <div><label>No. Pelanggan</label><input name="bill_id" placeholder="PLN-2511" required /></div>
+            <div><label>Nominal Tagihan (Rp)</label><input name="amount" type="number" min="1" placeholder="75000" required /></div>
           </div>
           <button type="submit">Bayar Tagihan</button>
         </form>
       </div>
 
-      <form method="post" action="{{ url_for('redeem') }}" style="margin-top:10px;">
-        <div class="form-row">
-          <div><label>Tukar Poin Reward (1 poin = Rp100)</label><select name="username">{% for uname in users %}<option value="{{ uname }}">{{ uname }}</option>{% endfor %}</select></div>
-          <div><label>Jumlah Poin</label><input name="poin" type="number" placeholder="10" required /></div>
-          <div style="display:flex;align-items:flex-end;"><button type="submit" class="btn-success">Tukar Poin ke Saldo</button></div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div class="grid-2" id="section-split">
-    <div class="card">
-      <h2>3. Buat Grup &amp; Catat Pengeluaran (Strategy Pattern)</h2>
-      <form method="post" action="{{ url_for('create_group') }}" style="margin-bottom:14px;">
-        <div class="form-row">
-          <div><label>ID Grup</label><input name="group_id" placeholder="G01" required /></div>
-          <div><label>Nama Grup</label><input name="group_name" placeholder="Liburan Bali" required /></div>
-          <div>
-            <label>Strategi Split</label>
-            <select name="split_mode"><option value="FLAT">Rata (FlatSplitStrategy)</option><option value="PROPORTIONAL">Proporsional Berbobot</option></select>
+      <div class="card">
+        <div class="card-header"><h2>Tukar Poin Reward</h2><span class="pill pill-warn">1 poin = Rp100</span></div>
+        <p class="card-desc">Konversi poin reward hasil transaksi menjadi saldo dompet dan catat log REDEEM.</p>
+        <form method="post" action="{{ url_for('redeem') }}">
+          <input type="hidden" name="tab" value="wallet" />
+          <div class="form-grid-2">
+            <div>
+              <label>Pilih Akun</label>
+              <select name="username">
+                {% for uname, u in users.items() %}
+                  <option value="{{ uname }}" {% if uname==selected_user %}selected{% endif %}>{{ uname }} ({{ u.get_wallet().reward_poin }} poin)</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div><label>Jumlah Poin Ditukar</label><input name="poin" type="number" min="1" placeholder="10" required /></div>
           </div>
-        </div>
-        <div class="form-row">
-          <div><label>Anggota &amp; Bobot (format: jonathan:2, alfin:1)</label><input name="weights" placeholder="jonathan:2, alfin:1, vincent:1" required /></div>
-        </div>
-        <button type="submit">Buat Grup Split Bill</button>
-      </form>
-
-      <form method="post" action="{{ url_for('add_group_expense') }}">
-        <div class="form-row">
-          <div><label>Grup</label><select name="group_name">{% for gname in groups %}<option value="{{ gname }}" {% if gname==selected_group %}selected{% endif %}>{{ gname }}</option>{% endfor %}</select></div>
-          <div><label>Pembayar Awal</label><select name="payer">{% for uname in users %}<option value="{{ uname }}">{{ uname }}</option>{% endfor %}</select></div>
-          <div><label>Deskripsi</label><input name="description" placeholder="Makan Malam" required /></div>
-          <div><label>Nominal (Rp)</label><input name="amount" type="number" placeholder="200000" required /></div>
-        </div>
-        <button type="submit">Catat Pengeluaran Grup</button>
-      </form>
+          <button type="submit" class="btn-success">Tukar Poin ke Saldo</button>
+        </form>
+      </div>
     </div>
+  </section>
 
-    <div class="card">
-      <h2>
-        4. Hasil Split Bill &amp; Simplifikasi Utang
-        {% if groups %}
-        <span class="muted">
-          Mode:
-          <a href="{{ url_for('index', user=selected_user, group=selected_group, strategy='FLAT') }}">Flat</a> |
-          <a href="{{ url_for('index', user=selected_user, group=selected_group, strategy='PROPORTIONAL') }}">Proporsional</a>
-        </span>
+  <!-- TAB 3: SPLIT BILL & SIMPLIFIKASI UTANG -->
+  <section id="panel-split" class="tab-panel {% if active_tab=='split' %}active{% endif %}">
+    <div class="grid-split">
+      <div class="stack">
+        <div class="card">
+          <div class="card-header"><h2>Buat Grup Split Bill (Strategy Pattern)</h2></div>
+          <form method="post" action="{{ url_for('create_group') }}">
+            <input type="hidden" name="tab" value="split" />
+            <div class="form-grid-2">
+              <div><label>ID Grup</label><input name="group_id" placeholder="G02" required /></div>
+              <div><label>Nama Grup</label><input name="group_name" placeholder="Liburan Bali" required /></div>
+            </div>
+            <div class="field">
+              <label>Strategi Pembagian Tagihan</label>
+              <select name="split_mode">
+                <option value="FLAT">Rata / Sama Besar (FlatSplitStrategy)</option>
+                <option value="PROPORTIONAL">Proporsional Berbobot (ProportionalSplitStrategy)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Anggota &amp; Bobot (format: username:bobot, dipisah koma)</label>
+              <input id="weights-input" name="weights" placeholder="jonathan:2, alfin:1, vincent:1" required />
+              {% if users %}
+                <div class="chip-row">
+                  <span class="muted" style="font-size:11px;align-self:center;">Tambah cepat:</span>
+                  {% for uname in users %}
+                    <button type="button" class="chip" onclick="appendMemberWeight('{{ uname }}')">+ {{ uname }}:1</button>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+            <button type="submit">Buat Grup Split Bill</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Catat Pengeluaran Grup</h2></div>
+          <form method="post" action="{{ url_for('add_group_expense') }}">
+            <input type="hidden" name="tab" value="split" />
+            <div class="form-grid-2">
+              <div>
+                <label>Pilih Grup</label>
+                <select name="group_name">{% for gname in groups %}<option value="{{ gname }}" {% if gname==selected_group %}selected{% endif %}>{{ gname }}</option>{% endfor %}</select>
+              </div>
+              <div>
+                <label>Pembayar Awal (Talangan)</label>
+                <select name="payer">{% for uname in users %}<option value="{{ uname }}">{{ uname }}</option>{% endfor %}</select>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div><label>Deskripsi Pengeluaran</label><input name="description" placeholder="Makan Malam" required /></div>
+              <div><label>Nominal (Rp)</label><input name="amount" type="number" min="1" placeholder="200000" required /></div>
+            </div>
+            <button type="submit">Catat Pengeluaran Grup</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Hasil Split Bill &amp; Simplifikasi Utang</h2>
+          {% if groups %}
+          <div class="seg-group" aria-label="Bandingkan Strategy Split">
+            <a class="seg-link {% if group_analysis and group_analysis['mode']=='FLAT' %}active{% endif %}"
+               href="{{ url_for('index', tab='split', user=selected_user, group=selected_group, table=selected_table, strategy='FLAT') }}">Rata (Flat)</a>
+            <a class="seg-link {% if group_analysis and group_analysis['mode']=='PROPORTIONAL' %}active{% endif %}"
+               href="{{ url_for('index', tab='split', user=selected_user, group=selected_group, table=selected_table, strategy='PROPORTIONAL') }}">Proporsional</a>
+          </div>
+          {% endif %}
+        </div>
+
+        {% if groups|length > 1 %}
+          <form method="get" action="{{ url_for('index') }}" class="form-row" style="margin-bottom:12px;">
+            <input type="hidden" name="tab" value="split" />
+            <input type="hidden" name="user" value="{{ selected_user }}" />
+            <input type="hidden" name="table" value="{{ selected_table }}" />
+            <div>
+              <label>Grup yang Ditampilkan</label>
+              <select name="group" onchange="this.form.submit()">
+                {% for gname in groups %}<option value="{{ gname }}" {% if gname==selected_group %}selected{% endif %}>{{ gname }}</option>{% endfor %}
+              </select>
+            </div>
+          </form>
         {% endif %}
-      </h2>
-      {% if group_analysis %}
-        <p class="muted">
-          Grup: <strong>{{ group_analysis['group'].get_group_name() }}</strong> &bull; Strategi Aktif: <strong>{{ group_analysis['mode'] }}</strong>
-        </p>
-        <div class="scroll-x">
-        <table>
-          <thead><tr><th>Anggota</th><th>Bobot</th><th>Beban Tagihan</th><th>Saldo Bersih</th></tr></thead>
-          <tbody>
-          {% for uname, share in group_analysis['split'].items() %}
-            {% set bal = group_analysis['balances'].get(uname, 0.0) %}
-            <tr>
-              <td>{{ uname }}</td>
-              <td>{{ group_analysis['weights'].get(uname, 1.0) }}</td>
-              <td>Rp{{ "{:,.0f}".format(share) }}</td>
-              <td>
-                {% if bal > 0.01 %}<span class="pill pill-ok">+Rp{{ "{:,.0f}".format(bal) }} (Piutang)</span>
-                {% elif bal < -0.01 %}<span class="pill pill-bad">-Rp{{ "{:,.0f}".format(-bal) }} (Utang)</span>
-                {% else %}<span class="pill">Rp0 (Lunas)</span>{% endif %}
-              </td>
-            </tr>
+
+        {% if group_analysis %}
+          <p class="muted" style="margin-top:0;">
+            Grup aktif: <strong>{{ group_analysis['group'].get_group_name() }}</strong> &bull;
+            Strategi: <span class="pill pill-blue">{{ group_analysis['mode'] }}</span>
+          </p>
+
+          <div class="scroll-x" style="margin-bottom:14px;">
+            <table>
+              <thead><tr><th>Anggota</th><th>Bobot</th><th>Beban Tagihan</th><th>Saldo Bersih</th></tr></thead>
+              <tbody>
+              {% for uname, share in group_analysis['split'].items() %}
+                {% set bal = group_analysis['balances'].get(uname, 0.0) %}
+                <tr>
+                  <td><strong>{{ uname }}</strong></td>
+                  <td class="num">{{ group_analysis['weights'].get(uname, 1.0) }}</td>
+                  <td class="num">Rp{{ "{:,.0f}".format(share) }}</td>
+                  <td>
+                    {% if bal > 0.01 %}<span class="pill pill-ok num">+Rp{{ "{:,.0f}".format(bal) }} (Piutang)</span>
+                    {% elif bal < -0.01 %}<span class="pill pill-bad num">-Rp{{ "{:,.0f}".format(-bal) }} (Utang)</span>
+                    {% else %}<span class="pill pill-muted num">Rp0 (Lunas)</span>{% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 style="font-size:13.5px;color:var(--navy);margin:0 0 8px;">Rekomendasi Transfer Minimal (DebtSimplifier)</h3>
+          {% for st in group_analysis['settlements'] %}
+            <div class="settle-item">
+              <span class="num"><strong>{{ st['from'] }}</strong> &rarr; <strong>{{ st['to'] }}</strong>: <strong>Rp{{ "{:,.2f}".format(st['amount']) }}</strong></span>
+              <div class="settle-actions">
+                <form class="inline-form" method="post" action="{{ url_for('settle_group_debt') }}">
+                  <input type="hidden" name="tab" value="split" />
+                  <input type="hidden" name="group_name" value="{{ group_analysis['group'].get_group_name() }}" />
+                  <input type="hidden" name="payer" value="{{ st['from'] }}" />
+                  <input type="hidden" name="receiver" value="{{ st['to'] }}" />
+                  <input type="hidden" name="amount" value="{{ st['amount'] }}" />
+                  <input type="hidden" name="pay_mode" value="WALLET" />
+                  <button type="submit" class="btn-success btn-sm">Lunasi via Wallet</button>
+                </form>
+                <form class="inline-form" method="post" action="{{ url_for('settle_group_debt') }}">
+                  <input type="hidden" name="tab" value="split" />
+                  <input type="hidden" name="group_name" value="{{ group_analysis['group'].get_group_name() }}" />
+                  <input type="hidden" name="payer" value="{{ st['from'] }}" />
+                  <input type="hidden" name="receiver" value="{{ st['to'] }}" />
+                  <input type="hidden" name="amount" value="{{ st['amount'] }}" />
+                  <input type="hidden" name="pay_mode" value="TUNAI" />
+                  <button type="submit" class="btn-outline btn-sm">Tandai Tunai</button>
+                </form>
+              </div>
+            </div>
+          {% else %}
+            <div style="margin-bottom:10px;"><span class="pill pill-ok">Seluruh utang anggota pada grup ini sudah lunas.</span></div>
           {% endfor %}
-          </tbody>
-        </table>
-        </div>
 
-        <h3 style="font-size:13px;color:var(--navy);margin:12px 0 6px;">Rekomendasi Transfer Minimal &amp; Tandai Lunas</h3>
-        {% for st in group_analysis['settlements'] %}
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:6px;">
-            <span><strong>{{ st['from'] }}</strong> &rarr; <strong>{{ st['to'] }}</strong>: Rp{{ "{:,.2f}".format(st['amount']) }}</span>
-            <form class="inline-form" method="post" action="{{ url_for('settle_group_debt') }}">
-              <input type="hidden" name="group_name" value="{{ group_analysis['group'].get_group_name() }}" />
-              <input type="hidden" name="payer" value="{{ st['from'] }}" />
-              <input type="hidden" name="receiver" value="{{ st['to'] }}" />
-              <input type="hidden" name="amount" value="{{ st['amount'] }}" />
-              <input type="hidden" name="pay_mode" value="WALLET" />
-              <button type="submit" class="btn-success">Lunasi via Wallet</button>
-            </form>
-          </div>
+          {% if group_analysis['history_settlements'] %}
+            <h3 style="font-size:13px;color:var(--muted);margin:14px 0 6px;">Riwayat Pelunasan Tercatat</h3>
+            {% for hs in group_analysis['history_settlements'] %}
+              <div class="muted num" style="font-size:12px;padding:4px 0;border-bottom:1px dashed #e2e8f0;">
+                &bull; {{ hs['payer'] }} melunasi ke {{ hs['receiver'] }} sebesar Rp{{ "{:,.0f}".format(hs['amount']) }} ({{ hs['settled_at'] }})
+              </div>
+            {% endfor %}
+          {% endif %}
         {% else %}
-          <p class="pill pill-ok">Seluruh utang anggota pada grup ini sudah lunas.</p>
-        {% endfor %}
-      {% else %}
-        <p class="muted">Belum ada grup split bill.</p>
-      {% endif %}
-    </div>
-  </div>
-
-  <div class="grid-2" id="section-analytics">
-    <div class="card">
-      <h2>
-        5. Riwayat Transaksi (Iterator) &amp; Laporan Bulanan
-        {% if selected_user %}
-        <a class="btn btn-outline" href="{{ url_for('export_csv', username=selected_user) }}">Ekspor CSV ({{ selected_user }})</a>
+          <div class="empty-box">Belum ada grup split bill. Buat grup baru di sebelah kiri atau muat data demo.</div>
         {% endif %}
-      </h2>
-      <form method="get" action="{{ url_for('index') }}" class="form-row">
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: RIWAYAT & LAPORAN -->
+  <section id="panel-analytics" class="tab-panel {% if active_tab=='analytics' %}active{% endif %}">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <h2>Filter Iterator Transaksi &amp; Periode Laporan</h2>
+        {% if selected_user %}
+          <a class="btn btn-outline btn-sm" href="{{ url_for('export_csv', username=selected_user) }}">Ekspor CSV ({{ selected_user }})</a>
+        {% endif %}
+      </div>
+      <form method="get" action="{{ url_for('index') }}" class="form-row" style="margin-bottom:0;">
+        <input type="hidden" name="tab" value="analytics" />
+        <input type="hidden" name="group" value="{{ selected_group }}" />
+        <input type="hidden" name="table" value="{{ selected_table }}" />
         <div>
           <label>Akun</label>
           <select name="user">{% for uname in users %}<option value="{{ uname }}" {% if uname==selected_user %}selected{% endif %}>{{ uname }}</option>{% endfor %}</select>
         </div>
-        <div><label>Kategori (Iterator)</label><input name="category" value="{{ category_filter }}" placeholder="SALDO/LISTRIK/SESAMA" /></div>
-        <div><label>Bulan (YYYY-MM)</label><input name="month" value="{{ month_filter }}" placeholder="2026-12" /></div>
-        <div style="display:flex;align-items:flex-end;"><button type="submit">Filter</button></div>
-      </form>
-
-      {% if monthly_report and monthly_report['categories'] %}
-      <div style="margin:10px 0;">
-        <div class="muted">Rekap Pengeluaran ({{ selected_user }}, Periode: {{ monthly_report['month'] }}) — Total: <strong>Rp{{ "{:,.2f}".format(monthly_report['total_amount']) }}</strong></div>
-        {% for cat, info in monthly_report['categories'].items() %}
-          <div style="margin-top:6px;">
-            <div style="display:flex;justify-content:space-between;font-size:12px;">
-              <span><strong>{{ cat }}</strong> ({{ info['count'] }}x)</span>
-              <span>Rp{{ "{:,.0f}".format(info['total']) }} ({{ info['percentage'] }}%)</span>
-            </div>
-            <div class="bar-wrap"><div class="bar-fill" style="width:{{ info['percentage'] }}%;"></div></div>
-          </div>
-        {% endfor %}
-      </div>
-      {% endif %}
-
-      <div class="scroll-x">
-        <table>
-          <thead><tr><th>ID</th><th>Jenis</th><th>Kategori</th><th>Nominal</th><th>Waktu</th></tr></thead>
-          <tbody>
-          {% for tx in filtered_tx %}
-            <tr>
-              <td>{{ tx['trx_id'] }}</td>
-              <td>{{ tx['type'] }}</td>
-              <td>{{ tx['category'] }}</td>
-              <td>Rp{{ "{:,.2f}".format(tx['amount']) }}</td>
-              <td>{{ tx['timestamp'] }}</td>
-            </tr>
-          {% else %}
-            <tr><td colspan="5" class="muted">Tidak ada riwayat sesuai filter.</td></tr>
-          {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>6. Inspeksi Langsung Database SQLite (dompet_digital.db)</h2>
-      <form method="get" action="{{ url_for('index') }}" class="form-row">
-        <input type="hidden" name="user" value="{{ selected_user }}" />
-        <input type="hidden" name="group" value="{{ selected_group }}" />
         <div>
-          <label>Pilih Tabel SQLite</label>
-          <select name="table">
-            {% for tbl in allowed_tables %}
-              <option value="{{ tbl }}" {% if tbl==selected_table %}selected{% endif %}>{{ tbl }} ({{ db_counts[tbl] }} baris)</option>
+          <label>Kategori (TransactionIterator)</label>
+          <select name="category">
+            <option value="">Semua Kategori</option>
+            {% for cat in available_categories %}
+              <option value="{{ cat }}" {% if cat==category_filter %}selected{% endif %}>{{ cat }}</option>
             {% endfor %}
           </select>
         </div>
-        <div style="display:flex;align-items:flex-end;"><button type="submit">Query Tabel</button></div>
+        <div><label>Bulan (YYYY-MM)</label><input name="month" value="{{ month_filter }}" placeholder="2026-12" /></div>
+        <div style="display:flex;align-items:flex-end;gap:8px;">
+          <button type="submit">Terapkan Filter</button>
+          <a class="btn btn-outline" href="{{ url_for('index', tab='analytics', user=selected_user, group=selected_group, table=selected_table) }}">Reset</a>
+        </div>
       </form>
+    </div>
+
+    <div class="grid-analytics">
+      <div class="card">
+        <div class="card-header">
+          <h2>Riwayat Transaksi ({{ selected_user or '-' }})</h2>
+          <span class="muted num">{{ filtered_tx|length }} entri</span>
+        </div>
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>ID</th><th>Jenis</th><th>Kategori</th><th>Nominal</th><th>Waktu</th></tr></thead>
+            <tbody>
+            {% for tx in filtered_tx %}
+              <tr>
+                <td class="num">{{ tx['trx_id'] }}</td>
+                <td>
+                  {% if tx['type'] in ('TOPUP', 'TRANSFER_IN') %}<span class="pill pill-ok">{{ tx['type'] }}</span>
+                  {% elif tx['type'] == 'REDEEM' %}<span class="pill pill-admin">{{ tx['type'] }}</span>
+                  {% else %}<span class="pill pill-warn">{{ tx['type'] }}</span>{% endif %}
+                </td>
+                <td>{{ tx['category'] }}</td>
+                <td class="num"><strong>Rp{{ "{:,.0f}".format(tx['amount']) }}</strong></td>
+                <td class="num muted">{{ tx['timestamp'] }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" style="text-align:center;padding:20px;" class="muted">Tidak ada riwayat sesuai filter yang dipilih.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Rekap Pengeluaran Bulanan</h2>
+        </div>
+        {% if monthly_report and monthly_report['categories'] %}
+          <p class="muted" style="margin-top:0;">
+            Akun <strong>{{ selected_user }}</strong> &bull; Periode: <strong>{{ monthly_report['month'] }}</strong><br/>
+            Total Keluar: <strong class="num" style="color:var(--navy);">Rp{{ "{:,.2f}".format(monthly_report['total_amount']) }}</strong>
+          </p>
+          {% for cat, info in monthly_report['categories'].items() %}
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;">
+                <span><strong>{{ cat }}</strong> <span class="muted">({{ info['count'] }}x)</span></span>
+                <span class="num"><strong>Rp{{ "{:,.0f}".format(info['total']) }}</strong> ({{ info['percentage'] }}%)</span>
+              </div>
+              <div class="bar-wrap"><div class="bar-fill" style="width:{{ info['percentage'] }}%;"></div></div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-box">Belum ada transaksi pengeluaran (withdraw / transfer keluar) untuk akun ini pada periode terpilih.</div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: DATABASE SQLITE -->
+  <section id="panel-database" class="tab-panel {% if active_tab=='database' %}active{% endif %}">
+    <div class="card">
+      <div class="card-header">
+        <h2>Inspeksi Langsung Database SQLite (dompet_digital.db)</h2>
+        <span class="muted">Menampilkan hingga 15 baris terbaru per tabel</span>
+      </div>
+      <div class="db-tabs">
+        {% for tbl in allowed_tables %}
+          <a class="db-pill {% if tbl==selected_table %}active{% endif %}"
+             href="{{ url_for('index', tab='database', user=selected_user, group=selected_group, table=tbl) }}">
+            {{ tbl }} <span class="cnt num">{{ db_counts[tbl] }}</span>
+          </a>
+        {% endfor %}
+      </div>
       <div class="scroll-x">
         <table>
           <thead><tr>{% for col in db_cols %}<th>{{ col }}</th>{% endfor %}</tr></thead>
           <tbody>
           {% for row in db_rows %}
-            <tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>
+            <tr>{% for val in row %}<td class="num">{{ val }}</td>{% endfor %}</tr>
           {% else %}
-            <tr><td colspan="{{ db_cols|length }}" class="muted">Tabel {{ selected_table }} masih kosong.</td></tr>
+            <tr><td colspan="{{ db_cols|length }}" style="text-align:center;padding:20px;" class="muted">Tabel <strong>{{ selected_table }}</strong> masih kosong.</td></tr>
           {% endfor %}
           </tbody>
         </table>
       </div>
     </div>
-  </div>
+  </section>
 </main>
+
+<script>
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    document.querySelectorAll('.tab-panel').forEach(function (panel) {
+      panel.classList.toggle('active', panel.id === 'panel-' + tabName);
+    });
+    document.querySelectorAll('.tab-hidden-input').forEach(function (inp) {
+      inp.value = tabName;
+    });
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.set('tab', tabName);
+      window.history.replaceState({}, '', url.toString());
+    } catch (e) {}
+  }
+
+  function appendMemberWeight(username) {
+    var input = document.getElementById('weights-input');
+    if (!input) return;
+    var current = input.value.trim();
+    var items = current ? current.split(',').map(function (s) { return s.trim(); }).filter(Boolean) : [];
+    var exists = items.some(function (it) { return it.split(':')[0].trim() === username; });
+    if (!exists) {
+      items.push(username + ':1');
+      input.value = items.join(', ');
+    }
+    input.focus();
+  }
+</script>
 </body>
 </html>

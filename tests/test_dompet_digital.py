@@ -312,6 +312,21 @@ def test_flask_web_ui_seed_dan_halaman_dashboard(tmp_path):
     assert res_seed.status_code == 200
     assert b"Liburan Bali" in res_seed.data
 
+    res_split = client.post(
+        "/groups/settle",
+        data={
+            "tab": "split",
+            "group_name": "Liburan Bali",
+            "payer": "alfin",
+            "receiver": "jonathan",
+            "amount": "100000",
+            "pay_mode": "TUNAI",
+        },
+        follow_redirects=True,
+    )
+    assert res_split.status_code == 200
+    assert b"TUNAI" in res_split.data
+
     res_csv = client.get("/export-csv/jonathan")
     assert res_csv.status_code == 200
     assert b"trx_id,type,amount,category,timestamp" in res_csv.data
